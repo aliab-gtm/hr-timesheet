@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timesheet Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="login-screen" hidden>
+  <form id="login-form" class="card">
+    <h1>Timesheet Tracker</h1>
+    <input id="login-email" type="email" placeholder="Email" required>
+    <input id="login-password" type="password" placeholder="Password" required>
+    <button type="submit">Sign in</button>
+    <p id="login-error" class="error"></p>
+  </form>
+</div>
+
+<div id="app-screen" hidden>
+  <header class="no-print">
+    <h1>Timesheet Tracker</h1>
+    <button id="logout-btn" class="secondary">Sign out</button>
+  </header>
+
+  <div class="columns no-print">
+    <section class="card">
+      <h2>Employees</h2>
+      <form id="employee-form">
+        <input id="emp-name" placeholder="Name" required>
+        <input id="emp-position" placeholder="Position" required>
+        <button type="submit">Add</button>
+      </form>
+      <ul id="employee-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Record entry</h2>
+      <form id="entry-form">
+        <select id="entry-employee" required></select>
+        <input id="entry-time" type="datetime-local" required>
+        <div class="row">
+          <button type="submit" data-type="in" class="in">Check In</button>
+          <button type="submit" data-type="out" class="out">Check Out</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <section class="card" id="timesheet-section">
+    <div class="row spread">
+      <h2>Timesheet</h2>
+      <div class="row no-print">
+        <select id="filter-mode">
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+        <input id="filter-date" type="date">
+        <button id="export-btn" class="secondary">Export PDF</button>
+      </div>
+    </div>
+    <p id="range-label" class="muted"></p>
+    <table id="timesheet-table">
+      <thead>
+        <tr><th>Name</th><th>Position</th><th>Date</th><th>First Check-in</th><th>Last Check-out</th><th>Hours</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <h3>Totals</h3>
+    <table id="totals-table">
+      <thead><tr><th>Name</th><th>Position</th><th>Total Hours</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <details class="no-print">
+      <summary>Raw entries in range</summary>
+      <ul id="raw-entries"></ul>
+    </details>
+  </section>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
