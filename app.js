@@ -45,7 +45,7 @@ function watchEmployees() {
     snap.forEach((d) => (employees[d.id] = d.data()));
     renderEmployees();
     renderTimesheet();
-  });
+  }, (err) => alert("Cannot load employees: " + err.message));
 }
 
 function renderEmployees() {
@@ -73,11 +73,15 @@ function renderEmployees() {
 
 $("employee-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  await addDoc(collection(db, "employees"), {
-    name: $("emp-name").value.trim(),
-    position: $("emp-position").value.trim(),
-  });
-  e.target.reset();
+  try {
+    await addDoc(collection(db, "employees"), {
+      name: $("emp-name").value.trim(),
+      position: $("emp-position").value.trim(),
+    });
+    e.target.reset();
+  } catch (err) {
+    alert("Cannot add employee: " + err.message);
+  }
 });
 
 // ---------- entries ----------
@@ -89,11 +93,16 @@ function localISO(date, len) {
 $("entry-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const type = e.submitter.dataset.type; // 'in' | 'out'
-  await addDoc(collection(db, "entries"), {
-    employeeId: $("entry-employee").value,
-    type,
-    ts: Timestamp.fromDate(new Date($("entry-time").value)),
-  });
+  try {
+    await addDoc(collection(db, "entries"), {
+      employeeId: $("entry-employee").value,
+      type,
+      ts: Timestamp.fromDate(new Date($("entry-time").value)),
+    });
+  } catch (err) {
+    alert("Cannot save entry: " + err.message);
+    return;
+  }
   $("entry-time").value = localISO(new Date(), 16);
   loadEntries();
 });
@@ -119,13 +128,18 @@ function getRange() {
 
 async function loadEntries() {
   const { start, end } = getRange();
-  const snap = await getDocs(query(
-    collection(db, "entries"),
-    where("ts", ">=", Timestamp.fromDate(start)),
-    where("ts", "<", Timestamp.fromDate(end)),
-    orderBy("ts")
-  ));
-  entries = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  try {
+    const snap = await getDocs(query(
+      collection(db, "entries"),
+      where("ts", ">=", Timestamp.fromDate(start)),
+      where("ts", "<", Timestamp.fromDate(end)),
+      orderBy("ts")
+    ));
+    entries = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  } catch (err) {
+    alert("Cannot load entries: " + err.message);
+    return;
+  }
   renderTimesheet();
 }
 
