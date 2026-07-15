@@ -28,7 +28,10 @@
     <h2>Record entry</h2>
     <form id="entry-form">
       <select id="entry-employee" required></select>
-      <input id="entry-time" type="datetime-local" required>
+      <div class="row">
+        <input id="entry-date" type="date" required>
+        <input id="entry-time" type="time" required>
+      </div>
       <button type="submit" class="in">Check In</button>
     </form>
   </section>
@@ -42,7 +45,10 @@
           <option value="weekly">Weekly</option>
           <option value="monthly">Monthly</option>
         </select>
+        <button id="prev-btn" class="secondary nav" title="Previous">◀</button>
         <input id="filter-date" type="date">
+        <button id="next-btn" class="secondary nav" title="Next">▶</button>
+        <button id="today-btn" class="secondary">Today</button>
         <button id="export-btn" class="secondary">Export PDF</button>
       </div>
     </div>

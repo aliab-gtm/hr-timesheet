@@ -70,13 +70,13 @@ $("entry-form").addEventListener("submit", async (e) => {
     await addDoc(collection(db, "entries"), {
       employeeId: $("entry-employee").value,
       type: "in",
-      ts: Timestamp.fromDate(new Date($("entry-time").value)),
+      ts: Timestamp.fromDate(new Date(`${$("entry-date").value}T${$("entry-time").value}`)),
     });
   } catch (err) {
     alert("Cannot save entry: " + err.message);
     return;
   }
-  $("entry-time").value = localISO(new Date(), 16);
+  setEntryNow();
   loadEntries();
 });
 
@@ -118,6 +118,22 @@ async function loadEntries() {
 
 $("filter-mode").addEventListener("change", loadEntries);
 $("filter-date").addEventListener("change", loadEntries);
+
+function shiftFilter(dir) {
+  const mode = $("filter-mode").value;
+  const d = new Date($("filter-date").value + "T00:00");
+  if (mode === "daily") d.setDate(d.getDate() + dir);
+  else if (mode === "weekly") d.setDate(d.getDate() + 7 * dir);
+  else d.setMonth(d.getMonth() + dir);
+  $("filter-date").value = localISO(d, 10);
+  loadEntries();
+}
+$("prev-btn").addEventListener("click", () => shiftFilter(-1));
+$("next-btn").addEventListener("click", () => shiftFilter(1));
+$("today-btn").addEventListener("click", () => {
+  $("filter-date").value = localISO(new Date(), 10);
+  loadEntries();
+});
 
 // ---------- render ----------
 const fmtTime = (ts) => ts.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -197,5 +213,9 @@ $("export-btn").addEventListener("click", () => {
 });
 
 // ---------- init ----------
+function setEntryNow() {
+  $("entry-date").value = localISO(new Date(), 10);
+  $("entry-time").value = localISO(new Date(), 16).slice(11);
+}
 $("filter-date").value = localISO(new Date(), 10);
-$("entry-time").value = localISO(new Date(), 16);
+setEntryNow();

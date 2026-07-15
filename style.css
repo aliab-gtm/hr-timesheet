@@ -121,6 +121,8 @@ button.delete {
 button.delete:hover { color: var(--red); background: rgba(248, 113, 113, .12); filter: none; }
 
 .row { display: flex; gap: 10px; align-items: center; }
+#entry-form .row input { flex: 1; }
+button.nav { padding: 10px 12px; font-size: .8rem; }
 .spread { justify-content: space-between; flex-wrap: wrap; row-gap: 10px; }
 .error { color: var(--red); margin: 0; min-height: 1em; font-size: .9rem; text-align: center; }
 .muted { color: var(--muted); margin: 2px 0 14px; font-size: .9rem; }
