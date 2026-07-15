@@ -68,14 +68,9 @@ $("entry-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const empId = $("entry-employee").value;
   const date = $("entry-date").value;
-  const t = $("entry-time").value.trim().match(/^(\d{1,2}):(\d{2})\s*(am|pm)?$/i);
-  if (!t || +t[2] > 59 || (t[3] && (+t[1] < 1 || +t[1] > 12)) || (!t[3] && +t[1] > 23)) {
-    alert('Time must look like "10:07 AM" (or 24-hour "22:07").');
-    return;
-  }
-  let h = +t[1];
-  if (t[3]) h = t[3].toLowerCase() === "pm" ? (h % 12) + 12 : h % 12;
-  const time = `${String(h).padStart(2, "0")}:${t[2]}`;
+  const h12 = Number($("entry-hour").value);
+  const hour24 = ($("entry-ampm").value === "PM" ? (h12 % 12) + 12 : h12 % 12);
+  const time = `${String(hour24).padStart(2, "0")}:${$("entry-min").value}`;
   try {
     // one check-in per employee per day: same-day check-in updates the time
     await setDoc(doc(db, "entries", `${empId}_${date}`), {
@@ -239,17 +234,17 @@ $("export-btn").addEventListener("click", () => {
 });
 
 // ---------- init ----------
-const fmt12 = (h, m) =>
-  `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
-
-$("time-options").innerHTML = Array.from({ length: (24 * 60) / 15 }, (_, i) =>
-  `<option value="${fmt12(Math.floor((i * 15) / 60), (i * 15) % 60)}">`
-).join("");
+$("entry-hour").innerHTML =
+  Array.from({ length: 12 }, (_, i) => `<option>${i + 1}</option>`).join("");
+$("entry-min").innerHTML =
+  Array.from({ length: 60 }, (_, i) => `<option>${String(i).padStart(2, "0")}</option>`).join("");
 
 function setEntryNow() {
   const now = new Date();
   $("entry-date").value = localISO(now, 10);
-  $("entry-time").value = fmt12(now.getHours(), now.getMinutes());
+  $("entry-hour").value = ((now.getHours() + 11) % 12) + 1;
+  $("entry-min").value = String(now.getMinutes()).padStart(2, "0");
+  $("entry-ampm").value = now.getHours() < 12 ? "AM" : "PM";
 }
 $("filter-date").value = localISO(new Date(), 10);
 setEntryNow();

@@ -29,9 +29,14 @@
     <form id="entry-form">
       <select id="entry-employee" required></select>
       <input id="entry-date" type="date" required>
-      <input id="entry-time" list="time-options" placeholder="e.g. 10:07 AM" required
-             autocomplete="off">
-      <datalist id="time-options"></datalist>
+      <div class="row">
+        <select id="entry-hour" required></select>
+        <select id="entry-min" required></select>
+        <select id="entry-ampm" required>
+          <option>AM</option>
+          <option>PM</option>
+        </select>
+      </div>
       <input id="entry-note" placeholder="Notes (optional)" maxlength="200">
       <button type="submit" class="in">Check In</button>
     </form>
