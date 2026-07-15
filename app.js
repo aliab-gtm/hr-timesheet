@@ -49,40 +49,14 @@ function watchEmployees() {
 }
 
 function renderEmployees() {
-  $("employee-list").innerHTML = "";
   $("entry-employee").innerHTML = '<option value="" disabled selected>Select employee…</option>';
   for (const [id, emp] of Object.entries(employees)) {
-    const li = document.createElement("li");
-    li.textContent = `${emp.name} — ${emp.position}`;
-    const del = document.createElement("button");
-    del.textContent = "✕";
-    del.className = "delete";
-    del.onclick = () => {
-      if (confirm(`Delete ${emp.name}? Their entries stay in the database.`))
-        deleteDoc(doc(db, "employees", id));
-    };
-    li.appendChild(del);
-    $("employee-list").appendChild(li);
-
     const opt = document.createElement("option");
     opt.value = id;
-    opt.textContent = emp.name;
+    opt.textContent = `${emp.name} — ${emp.position}`;
     $("entry-employee").appendChild(opt);
   }
 }
-
-$("employee-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  try {
-    await addDoc(collection(db, "employees"), {
-      name: $("emp-name").value.trim(),
-      position: $("emp-position").value.trim(),
-    });
-    e.target.reset();
-  } catch (err) {
-    alert("Cannot add employee: " + err.message);
-  }
-});
 
 // ---------- entries ----------
 function localISO(date, len) {

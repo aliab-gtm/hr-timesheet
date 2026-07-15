@@ -24,26 +24,14 @@
     <button id="logout-btn" class="secondary">Sign out</button>
   </header>
 
-  <div class="columns no-print">
-    <section class="card">
-      <h2>Employees</h2>
-      <form id="employee-form">
-        <input id="emp-name" placeholder="Name" required>
-        <input id="emp-position" placeholder="Position" required>
-        <button type="submit">Add</button>
-      </form>
-      <ul id="employee-list"></ul>
-    </section>
-
-    <section class="card">
-      <h2>Record entry</h2>
-      <form id="entry-form">
-        <select id="entry-employee" required></select>
-        <input id="entry-time" type="datetime-local" required>
-        <button type="submit" class="in">Check In</button>
-      </form>
-    </section>
-  </div>
+  <section class="card no-print">
+    <h2>Record entry</h2>
+    <form id="entry-form">
+      <select id="entry-employee" required></select>
+      <input id="entry-time" type="datetime-local" required>
+      <button type="submit" class="in">Check In</button>
+    </form>
+  </section>
 
   <section class="card" id="timesheet-section">
     <div class="row spread">
