@@ -3,7 +3,7 @@ import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot,
+  getFirestore, collection, setDoc, deleteDoc, doc, onSnapshot,
   query, where, orderBy, getDocs, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -66,17 +66,21 @@ function localISO(date, len) {
 
 $("entry-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const empId = $("entry-employee").value;
+  const date = $("entry-date").value;
   try {
-    await addDoc(collection(db, "entries"), {
-      employeeId: $("entry-employee").value,
+    // one check-in per employee per day: same-day check-in updates the time
+    await setDoc(doc(db, "entries", `${empId}_${date}`), {
+      employeeId: empId,
       type: "in",
-      ts: Timestamp.fromDate(new Date(`${$("entry-date").value}T${$("entry-time").value}`)),
+      ts: Timestamp.fromDate(new Date(`${date}T${$("entry-time").value}`)),
     });
   } catch (err) {
     alert("Cannot save entry: " + err.message);
     return;
   }
   setEntryNow();
+  $("filter-date").value = date; // jump the view to the day just saved
   loadEntries();
 });
 
