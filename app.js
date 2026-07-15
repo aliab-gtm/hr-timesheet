@@ -209,6 +209,10 @@ function renderTimesheet() {
   }
 }
 
+// ---------- pickers ----------
+for (const b of document.querySelectorAll(".done"))
+  b.addEventListener("click", () => document.activeElement?.blur());
+
 // ---------- export ----------
 $("export-btn").addEventListener("click", () => {
   const { jsPDF } = window.jspdf;
