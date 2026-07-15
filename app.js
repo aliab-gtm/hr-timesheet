@@ -173,7 +173,9 @@ function renderTimesheet() {
   }
 
   const tbody = $("timesheet-table").querySelector("tbody");
-  tbody.innerHTML = "";
+  tbody.innerHTML = Object.keys(days).length
+    ? ""
+    : '<tr class="empty"><td colspan="6">No entries for this range.</td></tr>';
   const totals = {}; // empId -> ms
   for (const day of Object.values(days)) {
     const emp = employees[day.employeeId] || { name: "(deleted)", position: "" };
