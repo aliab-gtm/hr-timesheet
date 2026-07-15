@@ -40,10 +40,7 @@
       <form id="entry-form">
         <select id="entry-employee" required></select>
         <input id="entry-time" type="datetime-local" required>
-        <div class="row">
-          <button type="submit" data-type="in" class="in">Check In</button>
-          <button type="submit" data-type="out" class="out">Check Out</button>
-        </div>
+        <button type="submit" class="in">Check In</button>
       </form>
     </section>
   </div>
@@ -64,13 +61,13 @@
     <p id="range-label" class="muted"></p>
     <table id="timesheet-table">
       <thead>
-        <tr><th>Name</th><th>Position</th><th>Date</th><th>First Check-in</th><th>Last Check-out</th><th>Hours</th></tr>
+        <tr><th>Name</th><th>Position</th><th>Date</th><th>Check-in</th></tr>
       </thead>
       <tbody></tbody>
     </table>
     <h3>Totals</h3>
     <table id="totals-table">
-      <thead><tr><th>Name</th><th>Position</th><th>Total Hours</th></tr></thead>
+      <thead><tr><th>Name</th><th>Position</th><th>Days</th></tr></thead>
       <tbody></tbody>
     </table>
     <details class="no-print">

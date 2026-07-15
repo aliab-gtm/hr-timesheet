@@ -92,11 +92,10 @@ function localISO(date, len) {
 
 $("entry-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const type = e.submitter.dataset.type; // 'in' | 'out'
   try {
     await addDoc(collection(db, "entries"), {
       employeeId: $("entry-employee").value,
-      type,
+      type: "in",
       ts: Timestamp.fromDate(new Date($("entry-time").value)),
     });
   } catch (err) {
@@ -150,64 +149,52 @@ $("filter-date").addEventListener("change", loadEntries);
 const fmtTime = (ts) => ts.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const fmtDate = (ts) => ts.toDate().toLocaleDateString();
 
-function fmtHours(ms) {
-  const mins = Math.round(ms / 60000);
-  return `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, "0")}m`;
-}
-
 function renderTimesheet() {
   const { start, end } = getRange();
   const endIncl = new Date(end.getTime() - 1);
   $("range-label").textContent =
     `${start.toLocaleDateString()} – ${endIncl.toLocaleDateString()}`;
 
-  // group per employee per day: hours = last check-out − first check-in
+  // group per employee per day: first check-in of the day
   const days = {}; // key: empId|yyyy-mm-dd
   for (const en of entries) {
+    if (en.type !== "in") continue;
     const key = en.employeeId + "|" + localISO(en.ts.toDate(), 10);
-    days[key] ??= { employeeId: en.employeeId, firstIn: null, lastOut: null, date: en.ts };
-    if (en.type === "in" && (!days[key].firstIn || en.ts.toMillis() < days[key].firstIn.toMillis()))
-      days[key].firstIn = en.ts;
-    if (en.type === "out" && (!days[key].lastOut || en.ts.toMillis() > days[key].lastOut.toMillis()))
-      days[key].lastOut = en.ts;
+    if (!days[key] || en.ts.toMillis() < days[key].firstIn.toMillis())
+      days[key] = { employeeId: en.employeeId, firstIn: en.ts, date: en.ts };
   }
 
   const tbody = $("timesheet-table").querySelector("tbody");
   tbody.innerHTML = Object.keys(days).length
     ? ""
-    : '<tr class="empty"><td colspan="6">No entries for this range.</td></tr>';
-  const totals = {}; // empId -> ms
+    : '<tr class="empty"><td colspan="4">No entries for this range.</td></tr>';
+  const totals = {}; // empId -> days present
   for (const day of Object.values(days)) {
     const emp = employees[day.employeeId] || { name: "(deleted)", position: "" };
-    let hours = "—";
-    if (day.firstIn && day.lastOut && day.lastOut.toMillis() > day.firstIn.toMillis()) {
-      const ms = day.lastOut.toMillis() - day.firstIn.toMillis();
-      totals[day.employeeId] = (totals[day.employeeId] || 0) + ms;
-      hours = fmtHours(ms);
-    }
+    totals[day.employeeId] = (totals[day.employeeId] || 0) + 1;
     const tr = document.createElement("tr");
     tr.innerHTML =
       `<td>${emp.name}</td><td>${emp.position}</td><td>${fmtDate(day.date)}</td>` +
-      `<td>${day.firstIn ? fmtTime(day.firstIn) : "—"}</td>` +
-      `<td>${day.lastOut ? fmtTime(day.lastOut) : "—"}</td><td>${hours}</td>`;
+      `<td>${fmtTime(day.firstIn)}</td>`;
     tbody.appendChild(tr);
   }
 
   const totalsBody = $("totals-table").querySelector("tbody");
   totalsBody.innerHTML = "";
-  for (const [empId, ms] of Object.entries(totals)) {
+  for (const [empId, count] of Object.entries(totals)) {
     const emp = employees[empId] || { name: "(deleted)", position: "" };
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${emp.name}</td><td>${emp.position}</td><td>${fmtHours(ms)}</td>`;
+    tr.innerHTML = `<td>${emp.name}</td><td>${emp.position}</td><td>${count}</td>`;
     totalsBody.appendChild(tr);
   }
 
   const raw = $("raw-entries");
   raw.innerHTML = "";
   for (const en of entries) {
+    if (en.type !== "in") continue;
     const emp = employees[en.employeeId] || { name: "(deleted)" };
     const li = document.createElement("li");
-    li.textContent = `${emp.name} — ${en.type === "in" ? "Check In" : "Check Out"} — ${fmtDate(en.ts)} ${fmtTime(en.ts)}`;
+    li.textContent = `${emp.name} — Check In — ${fmtDate(en.ts)} ${fmtTime(en.ts)}`;
     const del = document.createElement("button");
     del.textContent = "✕";
     del.className = "delete";
