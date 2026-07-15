@@ -68,9 +68,7 @@ $("entry-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const empId = $("entry-employee").value;
   const date = $("entry-date").value;
-  const h12 = Number($("entry-hour").value);
-  const hour24 = ($("entry-ampm").value === "PM" ? (h12 % 12) + 12 : h12 % 12);
-  const time = `${String(hour24).padStart(2, "0")}:${$("entry-min").value}`;
+  const time = $("entry-time").value; // 24h HH:MM
   try {
     // one check-in per employee per day: same-day check-in updates the time
     await setDoc(doc(db, "entries", `${empId}_${date}`), {
@@ -234,17 +232,20 @@ $("export-btn").addEventListener("click", () => {
 });
 
 // ---------- init ----------
-$("entry-hour").innerHTML =
-  Array.from({ length: 12 }, (_, i) => `<option>${i + 1}</option>`).join("");
-$("entry-min").innerHTML =
-  Array.from({ length: 60 }, (_, i) => `<option>${String(i).padStart(2, "0")}</option>`).join("");
+const STEP = 15; // minutes between time options
+$("entry-time").innerHTML = Array.from({ length: (24 * 60) / STEP }, (_, i) => {
+  const h = Math.floor((i * STEP) / 60), m = (i * STEP) % 60;
+  const value = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  const label = `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+  return `<option value="${value}">${label}</option>`;
+}).join("");
 
 function setEntryNow() {
   const now = new Date();
   $("entry-date").value = localISO(now, 10);
-  $("entry-hour").value = ((now.getHours() + 11) % 12) + 1;
-  $("entry-min").value = String(now.getMinutes()).padStart(2, "0");
-  $("entry-ampm").value = now.getHours() < 12 ? "AM" : "PM";
+  const m = Math.floor(now.getMinutes() / STEP) * STEP;
+  $("entry-time").value =
+    `${String(now.getHours()).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 $("filter-date").value = localISO(new Date(), 10);
 setEntryNow();
