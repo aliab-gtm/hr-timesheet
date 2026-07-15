@@ -124,7 +124,7 @@ function shiftFilter(dir) {
   const d = new Date($("filter-date").value + "T00:00");
   if (mode === "daily") d.setDate(d.getDate() + dir);
   else if (mode === "weekly") d.setDate(d.getDate() + 7 * dir);
-  else d.setMonth(d.getMonth() + dir);
+  else { d.setDate(1); d.setMonth(d.getMonth() + dir); }
   $("filter-date").value = localISO(d, 10);
   loadEntries();
 }
