@@ -221,7 +221,19 @@ function renderTimesheet() {
 }
 
 // ---------- export ----------
-$("export-btn").addEventListener("click", () => window.print());
+$("export-btn").addEventListener("click", () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(16);
+  doc.text("Timesheet Tracker", 14, 16);
+  doc.setFontSize(10);
+  doc.text($("range-label").textContent, 14, 23);
+  doc.autoTable({ html: "#timesheet-table", startY: 28 });
+  doc.setFontSize(12);
+  doc.text("Totals", 14, doc.lastAutoTable.finalY + 10);
+  doc.autoTable({ html: "#totals-table", startY: doc.lastAutoTable.finalY + 13 });
+  doc.save(`timesheet-${$("filter-mode").value}-${$("filter-date").value}.pdf`);
+});
 
 // ---------- init ----------
 $("filter-date").value = localISO(new Date(), 10);
