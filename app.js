@@ -156,9 +156,13 @@ function renderTimesheet() {
   const days = {}; // key: empId|yyyy-mm-dd
   for (const en of entries) {
     if (en.type !== "in") continue;
-    const key = en.employeeId + "|" + localISO(en.ts.toDate(), 10);
-    if (!days[key] || en.ts.toMillis() < days[key].firstIn.toMillis())
-      days[key] = { employeeId: en.employeeId, firstIn: en.ts, date: en.ts, note: en.note };
+    const dayKey = localISO(en.ts.toDate(), 10);
+    const key = en.employeeId + "|" + dayKey;
+    // the canonical one-per-day doc always wins over stale pre-update duplicates
+    const canonical = en.id === `${en.employeeId}_${dayKey}`;
+    if (!days[key] || canonical ||
+        (!days[key].canonical && en.ts.toMillis() < days[key].firstIn.toMillis()))
+      days[key] = { employeeId: en.employeeId, firstIn: en.ts, date: en.ts, note: en.note, canonical };
   }
 
   const tbody = $("timesheet-table").querySelector("tbody");
