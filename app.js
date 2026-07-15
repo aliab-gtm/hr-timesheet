@@ -74,12 +74,14 @@ $("entry-form").addEventListener("submit", async (e) => {
       employeeId: empId,
       type: "in",
       ts: Timestamp.fromDate(new Date(`${date}T${$("entry-time").value}`)),
+      note: $("entry-note").value.trim(),
     });
   } catch (err) {
     alert("Cannot save entry: " + err.message);
     return;
   }
   setEntryNow();
+  $("entry-note").value = "";
   $("filter-date").value = date; // jump the view to the day just saved
   loadEntries();
 });
@@ -142,6 +144,7 @@ $("today-btn").addEventListener("click", () => {
 // ---------- render ----------
 const fmtTime = (ts) => ts.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const fmtDate = (ts) => ts.toDate().toLocaleDateString();
+const esc = (s) => (s || "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function renderTimesheet() {
   const { start, end } = getRange();
@@ -155,21 +158,21 @@ function renderTimesheet() {
     if (en.type !== "in") continue;
     const key = en.employeeId + "|" + localISO(en.ts.toDate(), 10);
     if (!days[key] || en.ts.toMillis() < days[key].firstIn.toMillis())
-      days[key] = { employeeId: en.employeeId, firstIn: en.ts, date: en.ts };
+      days[key] = { employeeId: en.employeeId, firstIn: en.ts, date: en.ts, note: en.note };
   }
 
   const tbody = $("timesheet-table").querySelector("tbody");
   tbody.innerHTML = Object.keys(days).length
     ? ""
-    : '<tr class="empty"><td colspan="4">No entries for this range.</td></tr>';
+    : '<tr class="empty"><td colspan="5">No entries for this range.</td></tr>';
   const totals = {}; // empId -> days present
   for (const day of Object.values(days)) {
     const emp = employees[day.employeeId] || { name: "(deleted)", position: "" };
     totals[day.employeeId] = (totals[day.employeeId] || 0) + 1;
     const tr = document.createElement("tr");
     tr.innerHTML =
-      `<td>${emp.name}</td><td>${emp.position}</td><td>${fmtDate(day.date)}</td>` +
-      `<td>${fmtTime(day.firstIn)}</td>`;
+      `<td>${esc(emp.name)}</td><td>${esc(emp.position)}</td><td>${fmtDate(day.date)}</td>` +
+      `<td>${esc(day.note) || "—"}</td><td>${fmtTime(day.firstIn)}</td>`;
     tbody.appendChild(tr);
   }
 
@@ -178,7 +181,7 @@ function renderTimesheet() {
   for (const [empId, count] of Object.entries(totals)) {
     const emp = employees[empId] || { name: "(deleted)", position: "" };
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${emp.name}</td><td>${emp.position}</td><td>${count}</td>`;
+    tr.innerHTML = `<td>${esc(emp.name)}</td><td>${esc(emp.position)}</td><td>${count}</td>`;
     totalsBody.appendChild(tr);
   }
 
@@ -188,7 +191,8 @@ function renderTimesheet() {
     if (en.type !== "in") continue;
     const emp = employees[en.employeeId] || { name: "(deleted)" };
     const li = document.createElement("li");
-    li.textContent = `${emp.name} — Check In — ${fmtDate(en.ts)} ${fmtTime(en.ts)}`;
+    li.textContent = `${emp.name} — Check In — ${fmtDate(en.ts)} ${fmtTime(en.ts)}` +
+      (en.note ? ` — ${en.note}` : "");
     const del = document.createElement("button");
     del.textContent = "✕";
     del.className = "delete";
