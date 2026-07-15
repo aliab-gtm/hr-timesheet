@@ -28,10 +28,14 @@
     <h2>Record entry</h2>
     <form id="entry-form">
       <select id="entry-employee" required></select>
+      <input id="entry-date" type="date" required>
       <div class="row">
-        <input id="entry-date" type="date" required>
-        <input id="entry-time" type="time" required>
-        <button type="button" class="secondary done" title="Close picker">✓ Done</button>
+        <select id="entry-hour" required></select>
+        <select id="entry-min" required></select>
+        <select id="entry-ampm" required>
+          <option>AM</option>
+          <option>PM</option>
+        </select>
       </div>
       <input id="entry-note" placeholder="Notes (optional)" maxlength="200">
       <button type="submit" class="in">Check In</button>
@@ -49,7 +53,6 @@
         </select>
         <button id="prev-btn" class="secondary nav" title="Previous">◀</button>
         <input id="filter-date" type="date">
-        <button type="button" class="secondary nav done" title="Close picker">✓</button>
         <button id="next-btn" class="secondary nav" title="Next">▶</button>
         <button id="today-btn" class="secondary">Today</button>
         <button id="export-btn" class="secondary">Export PDF</button>

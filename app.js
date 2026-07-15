@@ -68,12 +68,15 @@ $("entry-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const empId = $("entry-employee").value;
   const date = $("entry-date").value;
+  const h12 = Number($("entry-hour").value);
+  const hour24 = ($("entry-ampm").value === "PM" ? (h12 % 12) + 12 : h12 % 12);
+  const time = `${String(hour24).padStart(2, "0")}:${$("entry-min").value}`;
   try {
     // one check-in per employee per day: same-day check-in updates the time
     await setDoc(doc(db, "entries", `${empId}_${date}`), {
       employeeId: empId,
       type: "in",
-      ts: Timestamp.fromDate(new Date(`${date}T${$("entry-time").value}`)),
+      ts: Timestamp.fromDate(new Date(`${date}T${time}`)),
       note: $("entry-note").value.trim(),
     });
   } catch (err) {
@@ -210,8 +213,10 @@ function renderTimesheet() {
 }
 
 // ---------- pickers ----------
-for (const b of document.querySelectorAll(".done"))
-  b.addEventListener("click", () => document.activeElement?.blur());
+// clicking anywhere on a date field opens its calendar (not just the icon)
+for (const id of ["entry-date", "filter-date"]) {
+  $(id).addEventListener("click", () => { try { $(id).showPicker(); } catch {} });
+}
 
 // ---------- export ----------
 $("export-btn").addEventListener("click", () => {
@@ -229,9 +234,17 @@ $("export-btn").addEventListener("click", () => {
 });
 
 // ---------- init ----------
+$("entry-hour").innerHTML =
+  Array.from({ length: 12 }, (_, i) => `<option>${i + 1}</option>`).join("");
+$("entry-min").innerHTML =
+  Array.from({ length: 60 }, (_, i) => `<option>${String(i).padStart(2, "0")}</option>`).join("");
+
 function setEntryNow() {
-  $("entry-date").value = localISO(new Date(), 10);
-  $("entry-time").value = localISO(new Date(), 16).slice(11);
+  const now = new Date();
+  $("entry-date").value = localISO(now, 10);
+  $("entry-hour").value = ((now.getHours() + 11) % 12) + 1;
+  $("entry-min").value = String(now.getMinutes()).padStart(2, "0");
+  $("entry-ampm").value = now.getHours() < 12 ? "AM" : "PM";
 }
 $("filter-date").value = localISO(new Date(), 10);
 setEntryNow();
